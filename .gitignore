@@ -1,0 +1,23 @@
+# Environment variables (secret tidak boleh masuk repo)
+.env
+.env.*
+!.env.example
+
+# Build & binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+tmp/
+
+# Test & coverage
+*.test
+*.out
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
