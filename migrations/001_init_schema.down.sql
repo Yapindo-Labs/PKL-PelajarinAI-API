@@ -1,0 +1,7 @@
+DROP TABLE IF EXISTS flashcards;
+DROP TABLE IF EXISTS quiz_attempts;
+DROP TABLE IF EXISTS quiz_questions;
+DROP TABLE IF EXISTS quizzes;
+DROP TABLE IF EXISTS notes;
+DROP TABLE IF EXISTS subjects;
+DROP TABLE IF EXISTS users;
