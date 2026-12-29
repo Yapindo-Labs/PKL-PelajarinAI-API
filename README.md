@@ -29,7 +29,7 @@ Backend REST API untuk proyek **Pelajarin AI** menggunakan **Go (Gin)** dan **My
 
 1. **Clone repository & masuk ke folder project**
    ```bash
-   git clone [https://github.com/Yapindo-Labs/PKL-PelajarinAI-API.git](https://github.com/Yapindo-Labs/PKL-PelajarinAI-API.git)
+   git clone https://github.com/Yapindo-Labs/PKL-PelajarinAI-API.git
    cd PKL-PelajarinAI-API
    ```
 
