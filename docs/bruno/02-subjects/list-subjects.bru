@@ -1,0 +1,67 @@
+meta {
+  name: List Subjects
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/subjects?page=1&limit=10
+  body: none
+  auth: inherit
+}
+
+params:query {
+  page: 1
+  limit: 10
+  ~search: Go
+}
+
+docs {
+  Mengambil daftar mata pelajaran milik pengguna yang sedang login.
+  Mendukung query opsional: search (pencarian nama), page (default 1), dan limit (default 10).
+  Usulan format pagination PA-4: items dan meta berada di dalam data.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Daftar mata pelajaran berhasil diambil",
+    "data": {
+      "items": [
+        {
+          "id": 1,
+          "name": "Pemrograman Go",
+          "created_at": "2026-12-29T09:20:00Z",
+          "updated_at": "2026-12-29T09:20:00Z"
+        },
+        {
+          "id": 2,
+          "name": "Matematika",
+          "created_at": "2026-12-29T09:22:00Z",
+          "updated_at": "2026-12-29T09:22:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 2,
+        "total_pages": 1
+      }
+    }
+  }
+
+  [400 Bad Request - parameter page atau limit tidak valid]
+  {
+    "success": false,
+    "message": "Parameter query tidak valid",
+    "errors": {
+      "page": "page harus berupa angka bulat positif"
+    }
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+}

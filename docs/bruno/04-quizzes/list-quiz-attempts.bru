@@ -1,0 +1,54 @@
+meta {
+  name: List Quiz Attempts
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base_url}}/quizzes/10/attempts
+  body: none
+  auth: inherit
+}
+
+docs {
+  Mengambil riwayat percobaan dan skor pengerjaan suatu kuis milik pengguna yang sedang login.
+  Field id pada tiap item sama dengan nilai attempt_id yang dikembalikan saat submit.
+  Jika kuis tidak ada atau milik user lain, mengembalikan 404 Not Found.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Riwayat percobaan kuis berhasil diambil",
+    "data": [
+      {
+        "id": 10,
+        "quiz_id": 10,
+        "correct_count": 1,
+        "total_questions": 2,
+        "score": 50,
+        "submitted_at": "2026-12-29T09:50:00Z"
+      }
+    ]
+  }
+
+  [400 Bad Request - format ID kuis tidak valid]
+  {
+    "success": false,
+    "message": "Format ID kuis tidak valid",
+    "errors": null
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+
+  [404 Not Found - kuis tidak ada atau milik user lain]
+  {
+    "success": false,
+    "message": "Kuis tidak ditemukan",
+    "errors": null
+  }
+}

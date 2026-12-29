@@ -1,0 +1,44 @@
+meta {
+  name: Delete Flashcard
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{base_url}}/flashcards/5
+  body: none
+  auth: inherit
+}
+
+docs {
+  Menghapus flashcard milik pengguna yang sedang login.
+  Jika flashcard tidak ada atau milik user lain, mengembalikan 404 Not Found.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Flashcard berhasil dihapus",
+    "data": null
+  }
+
+  [400 Bad Request - format ID flashcard tidak valid]
+  {
+    "success": false,
+    "message": "Format ID flashcard tidak valid",
+    "errors": null
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+
+  [404 Not Found - flashcard tidak ada atau milik user lain]
+  {
+    "success": false,
+    "message": "Flashcard tidak ditemukan",
+    "errors": null
+  }
+}

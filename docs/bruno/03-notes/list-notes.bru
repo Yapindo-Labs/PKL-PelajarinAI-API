@@ -1,0 +1,65 @@
+meta {
+  name: List Notes
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/notes?sort=latest&page=1&limit=10
+  body: none
+  auth: inherit
+}
+
+params:query {
+  sort: latest
+  page: 1
+  limit: 10
+  ~search: Go
+  ~subject_id: 1
+}
+
+docs {
+  Mengambil daftar catatan milik pengguna yang sedang login (teks manual tahap pertama).
+  Query opsional: search (berdasarkan judul), subject_id (filter mata pelajaran), sort (latest atau oldest, default latest), page (default 1), dan limit (default 10).
+  Field content tidak disertakan pada daftar agar payload ringan; ambil isi lengkap lewat GET /notes/:id.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Daftar catatan berhasil diambil",
+    "data": {
+      "items": [
+        {
+          "id": 5,
+          "subject_id": 1,
+          "title": "Dasar Go",
+          "summary": "Ringkasan dasar modul dan main function di Go.",
+          "created_at": "2026-12-29T09:25:00Z",
+          "updated_at": "2026-12-29T09:25:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 10,
+        "total": 1,
+        "total_pages": 1
+      }
+    }
+  }
+
+  [400 Bad Request - query tidak valid]
+  {
+    "success": false,
+    "message": "Parameter query tidak valid",
+    "errors": {
+      "sort": "sort hanya mendukung nilai latest atau oldest"
+    }
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+}

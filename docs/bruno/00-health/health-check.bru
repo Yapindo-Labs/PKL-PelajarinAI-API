@@ -1,0 +1,31 @@
+meta {
+  name: Health Check
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/health
+  body: none
+  auth: none
+}
+
+docs {
+  Mengecek status server API dan koneksi database MySQL.
+
+  [200 OK - database terhubung]
+  {
+    "success": true,
+    "message": "Pelajarin AI API is running",
+    "data": {
+      "database": "connected"
+    }
+  }
+
+  [503 Service Unavailable - database terputus]
+  {
+    "success": false,
+    "message": "Database tidak terhubung",
+    "errors": null
+  }
+}

@@ -1,0 +1,45 @@
+meta {
+  name: Delete Note
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{base_url}}/notes/5
+  body: none
+  auth: inherit
+}
+
+docs {
+  Menghapus catatan milik pengguna yang sedang login.
+  Kuis dan flashcard di bawah catatan ini ikut terhapus otomatis (ON DELETE CASCADE).
+  Akses ke ID yang tidak ada atau milik user lain mengembalikan 404 Not Found.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Catatan berhasil dihapus",
+    "data": null
+  }
+
+  [400 Bad Request - format ID tidak valid]
+  {
+    "success": false,
+    "message": "Format ID catatan tidak valid",
+    "errors": null
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+
+  [404 Not Found - catatan tidak ada atau milik user lain]
+  {
+    "success": false,
+    "message": "Catatan tidak ditemukan",
+    "errors": null
+  }
+}

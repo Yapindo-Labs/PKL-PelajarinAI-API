@@ -1,0 +1,29 @@
+meta {
+  name: Logout
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/auth/logout
+  body: none
+  auth: inherit
+}
+
+docs {
+  Keluar dari akun. Pada tahap pertama bersifat stateless (client menghapus token dari penyimpanan lokal). Memerlukan Bearer token.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Logout berhasil",
+    "data": null
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+}
