@@ -19,7 +19,7 @@ func getEnv(key, fallback string) string {
 
 func ConnectDB() (*sql.DB, error) {
 	host := getEnv("DB_HOST", "127.0.0.1")
-	port := getEnv("DB_PORT", "3306")
+	port := getEnv("DB_PORT", "3307")
 	user := os.Getenv("DB_USER")
 	password := os.Getenv("DB_PASSWORD")
 	dbName := os.Getenv("DB_NAME")
@@ -38,6 +38,9 @@ func ConnectDB() (*sql.DB, error) {
 		Loc:                  time.UTC,
 		Collation:            "utf8mb4_unicode_ci",
 		AllowNativePasswords: true,
+		Params: map[string]string{
+			"time_zone": "'+00:00'",
+		},
 	}
 
 	db, err := sql.Open("mysql", cfg.FormatDSN())
