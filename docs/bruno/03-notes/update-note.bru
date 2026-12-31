@@ -22,7 +22,8 @@ body:json {
 docs {
   Mengubah catatan milik pengguna yang sedang login.
   subject_id dan summary boleh bernilai null (misalnya untuk melepas catatan dari mata pelajaran).
-  Jika catatan atau subject_id yang dikirim tidak ada atau milik user lain, mengembalikan 404 Not Found.
+  Jika catatan tidak ada atau milik user lain, mengembalikan 404 Not Found dengan pesan "Catatan tidak ditemukan".
+  Jika subject_id dikirim tetapi tidak ada atau milik user lain, mengembalikan 404 Not Found dengan pesan "Mata pelajaran tidak ditemukan".
 
   [200 OK]
   {
@@ -56,10 +57,17 @@ docs {
     "errors": null
   }
 
-  [404 Not Found - catatan atau subject_id tidak ada atau milik user lain]
+  [404 Not Found - catatan tidak ada atau milik user lain]
   {
     "success": false,
     "message": "Catatan tidak ditemukan",
+    "errors": null
+  }
+
+  [404 Not Found - subject_id tidak ada atau milik user lain]
+  {
+    "success": false,
+    "message": "Mata pelajaran tidak ditemukan",
     "errors": null
   }
 }

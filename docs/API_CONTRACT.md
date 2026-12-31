@@ -29,7 +29,7 @@
     }
     ```
     *(Field `errors` bernilai object `{ "nama_field": "pesan error" }` pada error validasi `400`, dan `null` pada error umum.)*
-- **Usulan Format Pagination (`meta`):** Endpoint ber-pagination (`GET /subjects` dan `GET /notes`) menaruh `items` dan `meta` di dalam `data` untuk kesepakatan bersama Frontend pada PA-4:
+- **Aturan Pagination (`meta`):** Endpoint ber-pagination (`GET /subjects` dan `GET /notes`) menaruh `items` dan `meta` di dalam `data`:
   ```json
   {
     "success": true,
@@ -45,6 +45,8 @@
     }
   }
   ```
+  - Nilai default: `page = 1`, `limit = 10`.
+  - Batas valid `limit` adalah `1` sampai `100`. Jika `limit < 1` atau `limit > 100`, API mengembalikan `400 Bad Request` dengan pesan `"Parameter limit harus antara 1 sampai 100"`.
 - **Kode Status HTTP Utama:** `200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `404 Not Found`, `409 Conflict`, `500 Internal Server Error`, `503 Service Unavailable` (khusus DB putus pada `/health`).
 
 ---
@@ -52,14 +54,15 @@
 ## 2. Aturan Keamanan & Bisnis Penting
 
 1. **Akses data yang tidak ada atau milik user lain selalu mengembalikan `404 Not Found`** (bukan `403 Forbidden`) dengan pesan umum seperti `"Mata pelajaran tidak ditemukan"`, `"Catatan tidak ditemukan"`, `"Kuis tidak ditemukan"`, atau `"Flashcard tidak ditemukan"` agar tidak membocorkan keberadaan ID milik pengguna lain.
+   - Khusus pada `PUT /api/v1/notes/:id` (dan `POST /api/v1/notes`), pesan `404` dibedakan agar jelas: jika catatan tidak ditemukan atau milik user lain balas `"Catatan tidak ditemukan"`; jika `subject_id` tidak ditemukan atau milik user lain balas `"Mata pelajaran tidak ditemukan"`.
 2. **Data sensitif tidak pernah dikirim balik:** `password_hash` tidak pernah muncul pada response mana pun.
 3. **Kunci jawaban kuis disembunyikan sebelum submit:** `GET /api/v1/quizzes/:id` tidak menyertakan field `correct_answer` maupun `explanation`. Keduanya baru dikembalikan pada `POST /api/v1/quizzes/:id/submit`.
 4. **Aturan penilaian kuis (`POST /api/v1/quizzes/:id/submit`):**
    - `answers` wajib berupa array (`null` atau hilang → `400`; array kosong `[]` tetap diproses dengan skor `0`).
    - Skor dihitung dari seluruh soal (`total_questions`): `ROUND((correct_count / total_questions) * 100)`.
-   - Soal yang tidak dijawab diperbolehkan, dianggap salah (`selected_answer: null`, `is_correct: false`), dan tetap tampil di `results`.
+   - Soal yang kosong cukup tidak dikirim (di-omit) di array `answers`. Jika tetap dikirim dengan `selected_answer: null`, tetap diterima (bukan error `400`), dianggap tidak dijawab/salah (`selected_answer: null`, `is_correct: false`), dan tetap tampil di `results`.
    - `question_id` duplikat, tidak ditemukan, atau milik kuis lain → `400 Bad Request` dengan pesan umum `"question_id tidak valid untuk kuis ini"` untuk kasus ID tidak valid.
-   - `selected_answer` di luar key `options` pada soal tersebut → `400 Bad Request`.
+   - `selected_answer` bernilai string yang tidak termasuk key `options` pada soal tersebut (termasuk `""`) → `400 Bad Request`.
 5. **Aturan review flashcard (`POST /api/v1/flashcards/:id/review`):**
    - Nilai `result` hanya menerima `"remember"` atau `"forgot"` (nilai lain → `400`).
    - `"forgot"`: `review_streak = 0`, `next_review_at = last_reviewed_at + 10 menit`.
@@ -68,6 +71,9 @@
    - Menghapus **mata pelajaran** tidak menghapus catatan terkait (`notes.subject_id` menjadi `null`).
    - Menghapus **catatan** ikut menghapus kuis dan flashcard di bawahnya (`ON DELETE CASCADE`).
    - Menghapus **kuis** ikut menghapus soal (`quiz_questions`) dan riwayat (`quiz_attempts`).
+7. **Pembaruan profil bersifat *partial update* (`PATCH /api/v1/auth/me`):**
+   - Boleh mengirim `avatar_url` tanpa `name` (atau `name` tanpa `avatar_url`). Field yang tidak dikirim tetap tidak berubah.
+   - Jika field `name` tetap dikirim tetapi kosong atau hanya berisi spasi, API mengembalikan `400 Bad Request`.
 
 ---
 
@@ -81,18 +87,18 @@ Contoh lengkap request, response sukses, dan response error per endpoint tersedi
 | `GET` | `/api/v1/health` | Public | `health-check.bru` | `200`, `503` |
 
 ### `01-auth`
-| Method | Path | Auth | File Bruno | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/auth/register` | Public | `register.bru` | `201`, `400`, `409` |
-| `POST` | `/api/v1/auth/login` | Public | `login.bru` | `200`, `400`, `401` |
-| `POST` | `/api/v1/auth/logout` | Bearer | `logout.bru` | `200`, `401` |
-| `GET` | `/api/v1/auth/me` | Bearer | `get-me.bru` | `200`, `401` |
-| `PATCH` | `/api/v1/auth/me` | Bearer | `update-me.bru` | `200`, `400`, `401` |
+| Method | Path | Auth | Catatan | File Bruno | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/auth/register` | Public | Daftar akun baru | `register.bru` | `201`, `400`, `409` |
+| `POST` | `/api/v1/auth/login` | Public | Mengembalikan `access_token` | `login.bru` | `200`, `400`, `401` |
+| `POST` | `/api/v1/auth/logout` | Bearer | Stateless pada tahap pertama | `logout.bru` | `200`, `401` |
+| `GET` | `/api/v1/auth/me` | Bearer | Profil user aktif | `get-me.bru` | `200`, `401` |
+| `PATCH` | `/api/v1/auth/me` | Bearer | *Partial update* (`avatar_url` boleh tanpa `name`; field yang tidak dikirim tidak berubah; `name` kosong/spasi → `400`) | `update-me.bru` | `200`, `400`, `401` |
 
 ### `02-subjects`
 | Method | Path | Auth | Query / Catatan | File Bruno | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/subjects` | Bearer | `?search=&page=1&limit=10` (pagination `meta`) | `list-subjects.bru` | `200`, `400`, `401` |
+| `GET` | `/api/v1/subjects` | Bearer | `?search=&page=1&limit=10` (pagination `meta`, `limit` `1–100`) | `list-subjects.bru` | `200`, `400`, `401` |
 | `POST` | `/api/v1/subjects` | Bearer | Nama unik per user (`user_id`, `name`) | `create-subject.bru` | `201`, `400`, `401`, `409` |
 | `GET` | `/api/v1/subjects/:id` | Bearer | Menyertakan daftar `notes` terkait | `get-subject-detail.bru` | `200`, `400`, `401`, `404` |
 | `PUT` | `/api/v1/subjects/:id` | Bearer | Nama unik per user (`user_id`, `name`) | `update-subject.bru` | `200`, `400`, `401`, `404`, `409` |
@@ -101,10 +107,10 @@ Contoh lengkap request, response sukses, dan response error per endpoint tersedi
 ### `03-notes`
 | Method | Path | Auth | Query / Catatan | File Bruno | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/notes` | Bearer | `?search=&subject_id=&sort=latest\|oldest&page=1&limit=10` (tanpa `content`) | `list-notes.bru` | `200`, `400`, `401` |
-| `POST` | `/api/v1/notes` | Bearer | Teks manual (`content` wajib, `subject_id` & `summary` opsional) | `create-note.bru` | `201`, `400`, `401`, `404` |
+| `GET` | `/api/v1/notes` | Bearer | `?search=&subject_id=&sort=latest\|oldest&page=1&limit=10` (tanpa `content`, `limit` `1–100`) | `list-notes.bru` | `200`, `400`, `401` |
+| `POST` | `/api/v1/notes` | Bearer | Teks manual (`content` wajib, `subject_id` & `summary` opsional; `404` `subject_id` → `"Mata pelajaran tidak ditemukan"`) | `create-note.bru` | `201`, `400`, `401`, `404` |
 | `GET` | `/api/v1/notes/:id` | Bearer | Termasuk `content` lengkap | `get-note-detail.bru` | `200`, `400`, `401`, `404` |
-| `PUT` | `/api/v1/notes/:id` | Bearer | `subject_id` dan `summary` boleh `null` | `update-note.bru` | `200`, `400`, `401`, `404` |
+| `PUT` | `/api/v1/notes/:id` | Bearer | `subject_id` dan `summary` boleh `null`; `404` → `"Catatan tidak ditemukan"` / `"Mata pelajaran tidak ditemukan"` | `update-note.bru` | `200`, `400`, `401`, `404` |
 | `DELETE` | `/api/v1/notes/:id` | Bearer | Cascade hapus kuis & flashcard terkait | `delete-note.bru` | `200`, `400`, `401`, `404` |
 
 ### `04-quizzes`
@@ -113,7 +119,7 @@ Contoh lengkap request, response sukses, dan response error per endpoint tersedi
 | `POST` | `/api/v1/notes/:id/quizzes` | Bearer | Min. 1 soal; `order_index` otomatis mulai `1` | `create-quiz.bru` | `201`, `400`, `401`, `404` |
 | `GET` | `/api/v1/notes/:id/quizzes` | Bearer | Daftar kuis pada catatan | `list-quizzes.bru` | `200`, `400`, `401`, `404` |
 | `GET` | `/api/v1/quizzes/:id` | Bearer | **Tanpa `correct_answer` & `explanation`** | `get-quiz-detail.bru` | `200`, `400`, `401`, `404` |
-| `POST` | `/api/v1/quizzes/:id/submit` | Bearer | Mengembalikan `attempt_id`, `score`, `results` lengkap | `submit-quiz.bru` | `200`, `400`, `401`, `404` |
+| `POST` | `/api/v1/quizzes/:id/submit` | Bearer | Mengembalikan `attempt_id`, `score`, `results` lengkap; soal kosong boleh di-omit atau `selected_answer: null` | `submit-quiz.bru` | `200`, `400`, `401`, `404` |
 | `GET` | `/api/v1/quizzes/:id/attempts` | Bearer | Riwayat percobaan & skor | `list-quiz-attempts.bru` | `200`, `400`, `401`, `404` |
 | `DELETE` | `/api/v1/quizzes/:id` | Bearer | Cascade hapus soal & riwayat | `delete-quiz.bru` | `200`, `400`, `401`, `404` |
 
