@@ -1,0 +1,54 @@
+meta {
+  name: Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "habibie@example.com",
+    "password": "password123"
+  }
+}
+
+docs {
+  Login menggunakan email dan password untuk mendapatkan JWT access_token. Simpan nilai access_token ke variabel secret token di environment Bruno.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Login berhasil",
+    "data": {
+      "access_token": "eyJhbGciOiJIUzI1NiIs...",
+      "user": {
+        "id": 1,
+        "name": "Habibie",
+        "email": "habibie@example.com",
+        "avatar_url": null
+      }
+    }
+  }
+
+  [400 Bad Request - field kosong atau tidak valid]
+  {
+    "success": false,
+    "message": "Data yang dikirim tidak valid",
+    "errors": {
+      "email": "Email wajib diisi",
+      "password": "Password wajib diisi"
+    }
+  }
+
+  [401 Unauthorized - email atau password salah]
+  {
+    "success": false,
+    "message": "Email atau password salah",
+    "errors": null
+  }
+}

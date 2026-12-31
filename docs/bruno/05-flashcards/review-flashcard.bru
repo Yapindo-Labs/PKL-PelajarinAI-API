@@ -1,0 +1,78 @@
+meta {
+  name: Review Flashcard
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/flashcards/5/review
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "result": "remember"
+  }
+}
+
+docs {
+  Menyimpan hasil review flashcard dan memperbarui review_streak, last_reviewed_at (UTC), dan next_review_at.
+  Nilai result yang valid hanya "remember" atau "forgot":
+  - "forgot": review_streak di-reset ke 0, next_review_at = last_reviewed_at + 10 menit.
+  - "remember": review_streak bertambah +1:
+    * review_streak = 1 -> +1 hari
+    * review_streak = 2 -> +3 hari
+    * review_streak = 3 -> +7 hari
+    * review_streak >= 4 -> +14 hari
+  Jika flashcard tidak ada atau milik user lain, mengembalikan 404 Not Found.
+
+  [200 OK - jika result "remember" dari streak 0]
+  {
+    "success": true,
+    "message": "Review flashcard berhasil disimpan",
+    "data": {
+      "id": 5,
+      "result": "remember",
+      "review_streak": 1,
+      "last_reviewed_at": "2026-12-29T09:55:00Z",
+      "next_review_at": "2026-12-30T09:55:00Z"
+    }
+  }
+
+  [200 OK - jika result "forgot"]
+  {
+    "success": true,
+    "message": "Review flashcard berhasil disimpan",
+    "data": {
+      "id": 5,
+      "result": "forgot",
+      "review_streak": 0,
+      "last_reviewed_at": "2026-12-29T09:55:00Z",
+      "next_review_at": "2026-12-29T10:05:00Z"
+    }
+  }
+
+  [400 Bad Request - result kosong atau di luar enum]
+  {
+    "success": false,
+    "message": "Data yang dikirim tidak valid",
+    "errors": {
+      "result": "result harus bernilai remember atau forgot"
+    }
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+
+  [404 Not Found - flashcard tidak ada atau milik user lain]
+  {
+    "success": false,
+    "message": "Flashcard tidak ditemukan",
+    "errors": null
+  }
+}

@@ -1,0 +1,52 @@
+meta {
+  name: Get Note Detail
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/notes/5
+  body: none
+  auth: inherit
+}
+
+docs {
+  Mengambil detail lengkap satu catatan termasuk field content.
+  Akses ke ID yang tidak ada atau milik user lain mengembalikan 404 Not Found.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Detail catatan berhasil diambil",
+    "data": {
+      "id": 5,
+      "subject_id": 1,
+      "title": "Dasar Go",
+      "content": "Modul Go dibuat dengan perintah go mod init, dan titik masuk utama program berada di func main().",
+      "summary": "Ringkasan dasar modul dan main function di Go.",
+      "created_at": "2026-12-29T09:25:00Z",
+      "updated_at": "2026-12-29T09:25:00Z"
+    }
+  }
+
+  [400 Bad Request - format ID tidak valid]
+  {
+    "success": false,
+    "message": "Format ID catatan tidak valid",
+    "errors": null
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+
+  [404 Not Found - catatan tidak ada atau milik user lain]
+  {
+    "success": false,
+    "message": "Catatan tidak ditemukan",
+    "errors": null
+  }
+}

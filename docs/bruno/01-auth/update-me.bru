@@ -1,0 +1,53 @@
+meta {
+  name: Update Me
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{base_url}}/auth/me
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Ahmad Habibi",
+    "avatar_url": "https://example.com/avatar.png"
+  }
+}
+
+docs {
+  Memperbarui nama dan/atau avatar_url (opsional) milik pengguna yang sedang login. Memerlukan Bearer token.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Profil berhasil diperbarui",
+    "data": {
+      "id": 1,
+      "name": "Ahmad Habibi",
+      "email": "habibie@example.com",
+      "avatar_url": "https://example.com/avatar.png",
+      "created_at": "2026-12-29T09:20:00Z",
+      "updated_at": "2026-12-29T09:30:00Z"
+    }
+  }
+
+  [400 Bad Request - validasi gagal]
+  {
+    "success": false,
+    "message": "Data yang dikirim tidak valid",
+    "errors": {
+      "name": "Nama wajib diisi",
+      "avatar_url": "Format URL tidak valid"
+    }
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+}

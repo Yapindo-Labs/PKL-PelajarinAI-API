@@ -1,0 +1,57 @@
+meta {
+  name: Create Subject
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/subjects
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Pemrograman Go"
+  }
+}
+
+docs {
+  Menambahkan mata pelajaran baru milik pengguna yang sedang login.
+  name wajib diisi dan tidak boleh hanya spasi. Nama unik per pengguna (user_id, name).
+
+  [201 Created]
+  {
+    "success": true,
+    "message": "Mata pelajaran berhasil dibuat",
+    "data": {
+      "id": 1,
+      "name": "Pemrograman Go",
+      "created_at": "2026-12-29T09:20:00Z",
+      "updated_at": "2026-12-29T09:20:00Z"
+    }
+  }
+
+  [400 Bad Request - validasi gagal]
+  {
+    "success": false,
+    "message": "Data yang dikirim tidak valid",
+    "errors": {
+      "name": "Nama mata pelajaran wajib diisi"
+    }
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+
+  [409 Conflict - nama sudah dipakai oleh pengguna yang sama]
+  {
+    "success": false,
+    "message": "Nama mata pelajaran sudah digunakan",
+    "errors": null
+  }
+}

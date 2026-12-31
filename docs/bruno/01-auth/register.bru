@@ -1,0 +1,54 @@
+meta {
+  name: Register
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Habibie",
+    "email": "habibie@example.com",
+    "password": "password123"
+  }
+}
+
+docs {
+  Mendaftarkan akun pengguna baru. Password disimpan sebagai hash bcrypt dan tidak pernah dikembalikan di response. Setelah register, pengguna login lewat /auth/login untuk mendapatkan access_token.
+
+  [201 Created]
+  {
+    "success": true,
+    "message": "Registrasi berhasil",
+    "data": {
+      "id": 1,
+      "name": "Habibie",
+      "email": "habibie@example.com",
+      "avatar_url": null,
+      "created_at": "2026-12-29T09:20:00Z",
+      "updated_at": "2026-12-29T09:20:00Z"
+    }
+  }
+
+  [400 Bad Request - format email salah atau password kurang dari 8 karakter]
+  {
+    "success": false,
+    "message": "Data yang dikirim tidak valid",
+    "errors": {
+      "email": "Format email tidak valid",
+      "password": "Password minimal 8 karakter"
+    }
+  }
+
+  [409 Conflict - email sudah dipakai]
+  {
+    "success": false,
+    "message": "Email sudah terdaftar",
+    "errors": null
+  }
+}

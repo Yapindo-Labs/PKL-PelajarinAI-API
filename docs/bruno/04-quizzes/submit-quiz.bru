@@ -1,0 +1,98 @@
+meta {
+  name: Submit Quiz
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base_url}}/quizzes/10/submit
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "answers": [
+      { "question_id": 1, "selected_answer": "B" }
+    ]
+  }
+}
+
+docs {
+  Mengirim jawaban kuis, menghitung skor dari seluruh soal, menyimpan riwayat ke quiz_attempts, serta menampilkan kunci jawaban dan pembahasan.
+  Aturan penilaian:
+  - Field answers wajib dikirim sebagai array (null/hilang -> 400; array kosong [] tetap diproses dengan skor 0).
+  - Rumus skor: ROUND((correct_count / total_questions) * 100).
+  - Soal yang tidak dijawab diperbolehkan, dianggap salah (selected_answer: null, is_correct: false), dan tetap tampil di results.
+  - question_id duplikat -> 400 Bad Request.
+  - question_id tidak ditemukan atau milik kuis lain -> 400 Bad Request dengan pesan umum "question_id tidak valid untuk kuis ini".
+  - selected_answer tidak termasuk key options soal tersebut -> 400 Bad Request.
+  - Jika kuis tidak ada atau milik user lain -> 404 Not Found.
+
+  [200 OK - contoh: dari 2 soal, user hanya menjawab soal 1]
+  {
+    "success": true,
+    "message": "Kuis berhasil dinilai",
+    "data": {
+      "attempt_id": 10,
+      "score": 50,
+      "correct_count": 1,
+      "total_questions": 2,
+      "results": [
+        {
+          "question_id": 1,
+          "selected_answer": "B",
+          "correct_answer": "B",
+          "is_correct": true,
+          "explanation": "go mod init membuat file go.mod untuk mengelola dependensi modul."
+        },
+        {
+          "question_id": 2,
+          "selected_answer": null,
+          "correct_answer": "C",
+          "is_correct": false,
+          "explanation": "Program executable Go selalu dimulai dari func main() di package main."
+        }
+      ]
+    }
+  }
+
+  [400 Bad Request - field answers null/hilang]
+  {
+    "success": false,
+    "message": "Data yang dikirim tidak valid",
+    "errors": {
+      "answers": "answers wajib berupa array"
+    }
+  }
+
+  [400 Bad Request - question_id tidak ditemukan atau milik kuis lain]
+  {
+    "success": false,
+    "message": "question_id tidak valid untuk kuis ini",
+    "errors": null
+  }
+
+  [400 Bad Request - question_id duplikat atau selected_answer di luar options]
+  {
+    "success": false,
+    "message": "Data yang dikirim tidak valid",
+    "errors": {
+      "answers": "question_id duplikat atau selected_answer tidak tersedia pada options soal"
+    }
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+
+  [404 Not Found - kuis tidak ada atau milik user lain]
+  {
+    "success": false,
+    "message": "Kuis tidak ditemukan",
+    "errors": null
+  }
+}

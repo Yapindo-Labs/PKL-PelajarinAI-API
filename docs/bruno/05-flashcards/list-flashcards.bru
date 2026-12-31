@@ -1,0 +1,56 @@
+meta {
+  name: List Flashcards
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/notes/5/flashcards
+  body: none
+  auth: inherit
+}
+
+docs {
+  Mengambil seluruh daftar flashcard pada suatu catatan milik pengguna yang sedang login.
+  Jika catatan tidak ada atau milik user lain, mengembalikan 404 Not Found.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Daftar flashcard berhasil diambil",
+    "data": [
+      {
+        "id": 5,
+        "note_id": 5,
+        "front_text": "Apa perintah untuk inisialisasi modul Go?",
+        "back_text": "go mod init",
+        "review_streak": 0,
+        "last_reviewed_at": null,
+        "next_review_at": null,
+        "created_at": "2026-12-29T09:50:00Z",
+        "updated_at": "2026-12-29T09:50:00Z"
+      }
+    ]
+  }
+
+  [400 Bad Request - format ID catatan tidak valid]
+  {
+    "success": false,
+    "message": "Format ID catatan tidak valid",
+    "errors": null
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+
+  [404 Not Found - catatan tidak ada atau milik user lain]
+  {
+    "success": false,
+    "message": "Catatan tidak ditemukan",
+    "errors": null
+  }
+}

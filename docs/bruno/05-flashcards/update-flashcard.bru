@@ -1,0 +1,65 @@
+meta {
+  name: Update Flashcard
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{base_url}}/flashcards/5
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "front_text": "Perintah apa yang membuat file go.mod?",
+    "back_text": "go mod init <nama-modul>"
+  }
+}
+
+docs {
+  Mengubah isi front_text dan back_text flashcard milik pengguna yang sedang login.
+  Tidak mereset review_streak, last_reviewed_at, maupun next_review_at.
+  Jika flashcard tidak ada atau milik user lain, mengembalikan 404 Not Found.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Flashcard berhasil diperbarui",
+    "data": {
+      "id": 5,
+      "note_id": 5,
+      "front_text": "Perintah apa yang membuat file go.mod?",
+      "back_text": "go mod init <nama-modul>",
+      "review_streak": 0,
+      "last_reviewed_at": null,
+      "next_review_at": null,
+      "created_at": "2026-12-29T09:50:00Z",
+      "updated_at": "2026-12-29T09:52:00Z"
+    }
+  }
+
+  [400 Bad Request - validasi gagal atau format ID flashcard tidak valid]
+  {
+    "success": false,
+    "message": "Data yang dikirim tidak valid",
+    "errors": {
+      "front_text": "Teks depan wajib diisi",
+      "back_text": "Teks belakang wajib diisi"
+    }
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+
+  [404 Not Found - flashcard tidak ada atau milik user lain]
+  {
+    "success": false,
+    "message": "Flashcard tidak ditemukan",
+    "errors": null
+  }
+}

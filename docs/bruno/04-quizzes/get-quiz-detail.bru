@@ -1,0 +1,75 @@
+meta {
+  name: Get Quiz Detail
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/quizzes/10
+  body: none
+  auth: inherit
+}
+
+docs {
+  Mengambil detail kuis dan daftar soal untuk dikerjakan.
+  PENTING: Field correct_answer dan explanation TIDAK dikirim pada endpoint ini sebelum user submit jawaban.
+  Jika kuis tidak ada atau milik user lain, mengembalikan 404 Not Found.
+
+  [200 OK]
+  {
+    "success": true,
+    "message": "Detail kuis berhasil diambil",
+    "data": {
+      "id": 10,
+      "note_id": 5,
+      "title": "Kuis Dasar Go",
+      "created_at": "2026-12-29T09:45:00Z",
+      "updated_at": "2026-12-29T09:45:00Z",
+      "questions": [
+        {
+          "id": 1,
+          "order_index": 1,
+          "question_text": "Perintah untuk inisialisasi modul Go adalah?",
+          "options": [
+            { "key": "A", "text": "go start" },
+            { "key": "B", "text": "go mod init" },
+            { "key": "C", "text": "go init" },
+            { "key": "D", "text": "go create" }
+          ]
+        },
+        {
+          "id": 2,
+          "order_index": 2,
+          "question_text": "Fungsi titik masuk utama pada program Go adalah?",
+          "options": [
+            { "key": "A", "text": "start()" },
+            { "key": "B", "text": "run()" },
+            { "key": "C", "text": "main()" },
+            { "key": "D", "text": "init()" }
+          ]
+        }
+      ]
+    }
+  }
+
+  [400 Bad Request - format ID kuis tidak valid]
+  {
+    "success": false,
+    "message": "Format ID kuis tidak valid",
+    "errors": null
+  }
+
+  [401 Unauthorized - token tidak ada, tidak valid, atau kedaluwarsa]
+  {
+    "success": false,
+    "message": "Silakan login terlebih dahulu",
+    "errors": null
+  }
+
+  [404 Not Found - kuis tidak ada atau milik user lain]
+  {
+    "success": false,
+    "message": "Kuis tidak ditemukan",
+    "errors": null
+  }
+}
