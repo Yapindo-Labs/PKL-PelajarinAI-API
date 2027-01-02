@@ -20,6 +20,11 @@ func main() {
 		gin.SetMode(mode)
 	}
 
+	jwtCfg, err := config.LoadJWTConfig()
+	if err != nil {
+		log.Fatalf("Konfigurasi JWT tidak valid: %v", err)
+	}
+
 	db, err := config.ConnectDB()
 	if err != nil {
 		log.Fatalf("Gagal terhubung ke database: %v", err)
@@ -32,7 +37,7 @@ func main() {
 		port = "8080"
 	}
 
-	r := routes.SetupRouter(db)
+	r := routes.SetupRouter(db, jwtCfg)
 
 	log.Printf("Server berjalan di port %s", port)
 	if err := r.Run(":" + port); err != nil {
