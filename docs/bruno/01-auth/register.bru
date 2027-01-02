@@ -21,6 +21,11 @@ body:json {
 docs {
   Mendaftarkan akun pengguna baru. Password disimpan sebagai hash bcrypt dan tidak pernah dikembalikan di response. Setelah register, pengguna login lewat /auth/login untuk mendapatkan access_token.
 
+  Aturan validasi input:
+  - name: wajib diisi, maksimal 100 karakter.
+  - email: wajib diisi, format email valid, maksimal 150 karakter.
+  - password: wajib diisi, minimal 8 karakter, maksimal 72 byte UTF-8 (batas bcrypt). Karakter non-ASCII seperti emoji memakai beberapa byte per karakter (misalnya 30 emoji berukuran sekitar 120 byte sehingga ditolak dengan 400). Di frontend JS/TS, gunakan `new TextEncoder().encode(password).length <= 72`.
+
   [201 Created]
   {
     "success": true,
@@ -42,6 +47,15 @@ docs {
     "errors": {
       "email": "Format email tidak valid",
       "password": "Password minimal 8 karakter"
+    }
+  }
+
+  [400 Bad Request - password melebihi 72 byte UTF-8]
+  {
+    "success": false,
+    "message": "Data yang dikirim tidak valid",
+    "errors": {
+      "password": "Password maksimal 72 byte"
     }
   }
 

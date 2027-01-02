@@ -93,7 +93,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	} else if utf8.RuneCountInString(req.Password) < 8 {
 		errs["password"] = "Password minimal 8 karakter"
 	} else if len(req.Password) > 72 {
-		errs["password"] = "Password maksimal 72 karakter"
+		errs["password"] = "Password maksimal 72 byte"
 	}
 
 	if len(errs) > 0 {

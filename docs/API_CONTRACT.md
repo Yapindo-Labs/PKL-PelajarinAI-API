@@ -74,6 +74,10 @@
 7. **Pembaruan profil bersifat *partial update* (`PATCH /api/v1/auth/me`):**
    - Boleh mengirim `avatar_url` tanpa `name` (atau `name` tanpa `avatar_url`). Field yang tidak dikirim tetap tidak berubah.
    - Jika field `name` tetap dikirim tetapi kosong atau hanya berisi spasi, API mengembalikan `400 Bad Request`.
+8. **Batas panjang input registrasi (`POST /api/v1/auth/register`):**
+   - `name`: wajib diisi, maksimal **100 karakter**.
+   - `email`: wajib diisi, format email valid, maksimal **150 karakter**.
+   - `password`: wajib diisi, minimal **8 karakter**, maksimal **72 byte UTF-8** (mengikuti batas input algoritma `bcrypt`). Karakter non-ASCII seperti emoji memakai beberapa byte per karakter (misalnya 30 emoji umum berukuran ~120 byte, sehingga ditolak dengan `400 Bad Request` dan pesan `"Password maksimal 72 byte"`). Untuk validasi di frontend JS/TS, gunakan `new TextEncoder().encode(password).length <= 72` (bukan `.length`).
 
 ---
 
@@ -89,7 +93,7 @@ Contoh lengkap request, response sukses, dan response error per endpoint tersedi
 ### `01-auth`
 | Method | Path | Auth | Catatan | File Bruno | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/auth/register` | Public | Daftar akun baru | `register.bru` | `201`, `400`, `409` |
+| `POST` | `/api/v1/auth/register` | Public | Daftar akun baru (`name` maks. 100 karakter, `email` maks. 150 karakter, `password` min. 8 karakter & maks. 72 byte UTF-8) | `register.bru` | `201`, `400`, `409` |
 | `POST` | `/api/v1/auth/login` | Public | Mengembalikan `access_token` | `login.bru` | `200`, `400`, `401` |
 | `POST` | `/api/v1/auth/logout` | Bearer | Stateless pada tahap pertama | `logout.bru` | `200`, `401` |
 | `GET` | `/api/v1/auth/me` | Bearer | Profil user aktif | `get-me.bru` | `200`, `401` |
