@@ -18,7 +18,15 @@ body:json {
 }
 
 docs {
-  Memperbarui nama dan/atau avatar_url (opsional) milik pengguna yang sedang login. Memerlukan Bearer token.
+  Memperbarui profil pengguna yang sedang login (partial update).
+  Boleh mengirim avatar_url tanpa name, atau name tanpa avatar_url. Field yang tidak dikirim tidak akan berubah.
+  Jika field name tetap dikirim tetapi kosong/hanya spasi, server mengembalikan 400 Bad Request.
+  Memerlukan Bearer token.
+
+  Contoh request partial update (hanya avatar_url):
+  {
+    "avatar_url": "https://example.com/avatar.png"
+  }
 
   [200 OK]
   {
@@ -39,7 +47,7 @@ docs {
     "success": false,
     "message": "Data yang dikirim tidak valid",
     "errors": {
-      "name": "Nama wajib diisi",
+      "name": "Nama tidak boleh kosong",
       "avatar_url": "Format URL tidak valid"
     }
   }

@@ -18,8 +18,9 @@ params:query {
 
 docs {
   Mengambil daftar mata pelajaran milik pengguna yang sedang login.
-  Mendukung query opsional: search (pencarian nama), page (default 1), dan limit (default 10).
-  Usulan format pagination PA-4: items dan meta berada di dalam data.
+  Mendukung query opsional: search (pencarian nama), page (default 1), dan limit (default 10, minimal 1, maksimal 100).
+  Jika limit < 1 atau limit > 100, server mengembalikan 400 Bad Request dengan pesan "Parameter limit harus antara 1 sampai 100".
+  Format pagination: items dan meta berada di dalam data.
 
   [200 OK]
   {
@@ -49,12 +50,21 @@ docs {
     }
   }
 
-  [400 Bad Request - parameter page atau limit tidak valid]
+  [400 Bad Request - parameter page tidak valid]
   {
     "success": false,
     "message": "Parameter query tidak valid",
     "errors": {
       "page": "page harus berupa angka bulat positif"
+    }
+  }
+
+  [400 Bad Request - limit < 1 atau limit > 100]
+  {
+    "success": false,
+    "message": "Parameter limit harus antara 1 sampai 100",
+    "errors": {
+      "limit": "Parameter limit harus antara 1 sampai 100"
     }
   }
 

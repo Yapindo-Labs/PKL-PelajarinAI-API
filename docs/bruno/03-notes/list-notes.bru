@@ -20,7 +20,8 @@ params:query {
 
 docs {
   Mengambil daftar catatan milik pengguna yang sedang login (teks manual tahap pertama).
-  Query opsional: search (berdasarkan judul), subject_id (filter mata pelajaran), sort (latest atau oldest, default latest), page (default 1), dan limit (default 10).
+  Query opsional: search (berdasarkan judul), subject_id (filter mata pelajaran), sort (latest atau oldest, default latest), page (default 1), dan limit (default 10, minimal 1, maksimal 100).
+  Jika limit < 1 atau limit > 100, server mengembalikan 400 Bad Request dengan pesan "Parameter limit harus antara 1 sampai 100".
   Field content tidak disertakan pada daftar agar payload ringan; ambil isi lengkap lewat GET /notes/:id.
 
   [200 OK]
@@ -47,12 +48,21 @@ docs {
     }
   }
 
-  [400 Bad Request - query tidak valid]
+  [400 Bad Request - parameter sort tidak valid]
   {
     "success": false,
     "message": "Parameter query tidak valid",
     "errors": {
       "sort": "sort hanya mendukung nilai latest atau oldest"
+    }
+  }
+
+  [400 Bad Request - limit < 1 atau limit > 100]
+  {
+    "success": false,
+    "message": "Parameter limit harus antara 1 sampai 100",
+    "errors": {
+      "limit": "Parameter limit harus antara 1 sampai 100"
     }
   }
 

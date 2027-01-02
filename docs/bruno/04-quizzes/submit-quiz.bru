@@ -23,11 +23,19 @@ docs {
   Aturan penilaian:
   - Field answers wajib dikirim sebagai array (null/hilang -> 400; array kosong [] tetap diproses dengan skor 0).
   - Rumus skor: ROUND((correct_count / total_questions) * 100).
-  - Soal yang tidak dijawab diperbolehkan, dianggap salah (selected_answer: null, is_correct: false), dan tetap tampil di results.
+  - Soal yang kosong cukup tidak dikirim (di-omit) di array answers. Jika tetap dikirim dengan selected_answer: null, tetap diterima (bukan error 400) dan dianggap tidak dijawab/salah (selected_answer: null, is_correct: false), serta tetap tampil di results.
   - question_id duplikat -> 400 Bad Request.
   - question_id tidak ditemukan atau milik kuis lain -> 400 Bad Request dengan pesan umum "question_id tidak valid untuk kuis ini".
-  - selected_answer tidak termasuk key options soal tersebut -> 400 Bad Request.
+  - selected_answer bernilai string yang tidak termasuk key options soal tersebut (termasuk string kosong "") -> 400 Bad Request.
   - Jika kuis tidak ada atau milik user lain -> 404 Not Found.
+
+  Contoh request lain yang juga diterima (selected_answer: null):
+  {
+    "answers": [
+      { "question_id": 1, "selected_answer": "B" },
+      { "question_id": 2, "selected_answer": null }
+    ]
+  }
 
   [200 OK - contoh: dari 2 soal, user hanya menjawab soal 1]
   {
